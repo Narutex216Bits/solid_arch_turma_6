@@ -24,6 +24,8 @@ module.exports = class UserController {
             return
         }
 
+        user.phone = phone
+
         if (!password) {
             res.status(422).json({ message: 'Senha é obrigatória' })
             return
@@ -166,6 +168,28 @@ module.exports = class UserController {
         if (password !== confirmpassword) {
             res.status(422).json({ message: 'As senhas não coincidem' })
             return
+        } else if (password === confirmpassword && password != null){
+            const salt = await  bcrypt.genSalt(12)
+            user.passwordHash= await bcript.hash(password. salt)
+            user.password = passwordHash
+        }
+
+        try{
+
+            const updateduser = await User.findOneAndUpdate(
+                {_id: user._id},
+                { $set: user},
+                {new: true }
+            )
+            res.status(202).json({
+                message: 'Dados aceitos e processados',
+                user: updateUser
+            })
+            
+        }catch(error){
+                res.status(500).json({ message: error})
+                return
+
         }
     }
 
